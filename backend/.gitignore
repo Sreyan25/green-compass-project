@@ -1,0 +1,34 @@
+@'
+# Node
+node_modules/
+**/node_modules/
+npm-debug.log
+yarn-error.log
+package-lock.json
+
+# Env & keys
+.env
+*.env
+serviceAccountKey.json
+*.json.json
+
+# Flutter & build artifacts
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+.dart_tool/
+android/.gradle/
+ios/Pods/
+
+# Git / editors / OS
+.DS_Store
+.vscode/
+.idea/
+Thumbs.db
+
+# Optional docs used for GitHub Pages (we'll put web build here)
+# docs/
+'@ | Out-File -Encoding utf8 .gitignore

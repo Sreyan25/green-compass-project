@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Green Compass - Sustainable Travel</title>
+    <link rel="icon" type="image/png" href="icons/green_compass_logo.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-green: #008080;
+            --light-green: #f0f7f7;
+            --dark-grey: #333;
+            --light-grey: #888;
+            --white: #ffffff;
+            --shadow: 0 8px 30px rgba(0,0,0,0.1);
+            --star-color: #FFD700;
+        }
+
+        /* --- General Setup --- */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--light-green);
+            color: var(--dark-grey);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* --- Main App Container --- */
+        .app-container {
+            max-width: 100%;
+            margin: auto;
+            background-color: var(--white);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            transition: filter 0.5s ease; /* For auth blur effect */
+        }
+        
+        .page {
+            display: none;
+            padding-bottom: 80px;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .content-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* --- Header / AppBar --- */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            position: sticky;
+            top: 0;
+            background-color: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            border-bottom: 1px solid #eee;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+
+        .header-icon {
+            font-size: 20px;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 40px;
+            left: 0;
+            background: var(--white);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            z-index: 101;
+            width: 150px;
+        }
+        .dropdown-menu a {
+            display: block;
+            padding: 12px 16px;
+            text-decoration: none;
+            color: var(--dark-grey);
+            font-size: 14px;
+        }
+        .dropdown-menu a:hover {
+            background-color: var(--light-green);
+        }
+
+        /* --- Search Section --- */
+        .search-section {
+            padding: 24px 0;
+            margin-top: 16px;
+        }
+
+        .search-section h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 24px;
+        }
+
+        .search-input {
+            display: flex;
+            align-items: center;
+            background-color: var(--light-green);
+            border-radius: 16px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+        }
+
+        .search-input input {
+            border: none;
+            background: none;
+            outline: none;
+            width: 100%;
+            margin-left: 12px;
+            font-size: 16px;
+        }
+
+        .search-filters {
+            display: flex;
+            gap: 12px;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border-radius: 12px;
+            background-color: var(--light-green);
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background-color: var(--primary-green);
+            color: var(--white);
+        }
+        
+        /* --- Listings Section --- */
+        .listings-section {
+            padding: 24px 0;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .listing-card {
+            background-color: var(--white);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .listing-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: calc(var(--i, 0) * 70ms);
+        }
+
+        .listing-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+        }
+
+        .fav-icon {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            font-size: 24px;
+            color: var(--white);
+            cursor: pointer;
+            text-shadow: 0 0 8px rgba(0,0,0,0.5);
+            transition: transform 0.2s ease;
+        }
+        .fav-icon:hover {
+            transform: scale(1.2);
+        }
+        .fav-icon.favorited {
+            color: #FF6B6B;
+        }
+
+        .listing-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .listing-details { padding: 16px; }
+        .listing-title { font-weight: 600; font-size: 18px; }
+        .listing-location { color: var(--light-grey); font-size: 14px; margin-top: 4px; }
+        .listing-info { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+        .listing-price { font-weight: 700; font-size: 20px; }
+        .listing-rating { display: flex; align-items: center; gap: 4px; font-weight: 600; }
+
+        .booking-btn {
+            display: block;
+            width: calc(100% - 32px);
+            margin: 0 16px 16px 16px;
+            padding: 12px;
+            border: none;
+            background-color: var(--primary-green);
+            color: var(--white);
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .booking-btn:hover {
+            background-color: #006a6a;
+        }
+
+        /* --- "See More" Button --- */
+        .see-more-container {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        #seeMoreBtn {
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            background-color: transparent;
+            color: var(--primary-green);
+            border: 2px solid var(--primary-green);
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        #seeMoreBtn:hover {
+            background-color: var(--primary-green);
+            color: var(--white);
+        }
+
+        /* --- Professional Sections --- */
+        .pro-section {
+            padding: 48px 0;
+            background-color: var(--light-green);
+        }
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+        .feature-item {
+            text-align: center;
+        }
+        .feature-item i {
+            font-size: 32px;
+            color: var(--primary-green);
+            margin-bottom: 12px;
+        }
+        .feature-item h3 {
+            margin: 0 0 8px 0;
+            font-size: 18px;
+        }
+        .feature-item p {
+            color: var(--light-grey);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .review-card {
+            background-color: var(--white);
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 16px;
+        }
+        
+        .review-header { display: flex; align-items: center; margin-bottom: 12px; }
+        .review-header img { width: 40px; height: 40px; border-radius: 50%; margin-right: 12px; object-fit: cover; }
+        .review-author { font-weight: 600; }
+        .review-stars { color: var(--star-color); margin-left: auto; }
+        .review-text { color: var(--light-grey); line-height: 1.6; }
+        
+        .profile-page, .discover-page, .favorites-page { padding: 24px 0; animation: fadeIn 0.5s ease; }
+        .profile-header { display: flex; flex-direction: column; align-items: center; margin-bottom: 32px; }
+        .profile-header img { width: 100px; height: 100px; border-radius: 50%; margin-bottom: 16px; box-shadow: var(--shadow); object-fit: cover; }
+        .profile-header h2 { margin: 0; font-size: 24px; }
+        .profile-header p { margin: 4px 0 0 0; color: var(--light-grey); }
+        .profile-details .detail-item { display: flex; align-items: center; padding: 16px 0; border-bottom: 1px solid #eee; }
+        .profile-details i { width: 20px; margin-right: 16px; color: var(--primary-green); }
+        .empty-state { text-align: center; padding: 50px 20px; color: var(--light-grey); }
+        .empty-state i { font-size: 60px; margin-bottom: 20px; }
+
+        /* --- Bottom Navigation Bar --- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            max-width: 420px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-around;
+            background-color: var(--white);
+            padding: 16px 0;
+            border-top: 1px solid #eee;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+            z-index: 200;
+        }
+
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: var(--light-grey); cursor: pointer; border: none; background: none; }
+        .nav-item.active { color: var(--primary-green); }
+        
+        /* --- MODAL STYLES --- */
+        .modal-overlay { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            right: 0; 
+            bottom: 0; 
+            background: rgba(0,0,0,0.6); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            opacity: 0; 
+            visibility: hidden; 
+            transition: opacity 0.3s ease, visibility 0.3s ease; 
+            z-index: 1000; 
+        }
+        .modal-overlay.show { 
+            opacity: 1; 
+            visibility: visible; 
+        }
+        
+        /* Booking Modal */
+        .modal-content { 
+            background: var(--white); 
+            padding: 24px; 
+            border-radius: 20px; 
+            width: 90%; 
+            max-width: 400px; 
+            transform: scale(0.9); 
+            transition: transform 0.3s ease; 
+        }
+        .modal-overlay.show .modal-content { 
+            transform: scale(1); 
+        }
+        .modal-content h2 { margin-top: 0; }
+        .form-group { margin-bottom: 16px; text-align: left; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; }
+        .form-group input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ddd; font-size: 16px; box-sizing: border-box; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+        .modal-actions button { padding: 10px 20px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; }
+        .btn-confirm { background-color: var(--primary-green); color: var(--white); }
+
+        /* Detail Modal */
+        .detail-modal-content {
+            background-color: var(--white);
+            width: 100%;
+            height: 100%;
+            max-width: 500px;
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            border-radius: 24px 24px 0 0;
+            overflow-y: auto;
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.2);
+            transform: translate(-50%, 100%);
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .modal-overlay.show .detail-modal-content {
+            transform: translate(-50%, 0);
+        }
+
+        #detailModalCloseBtn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            font-size: 20px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background-color: rgba(0,0,0,0.3);
+            color: white;
+            cursor: pointer;
+            z-index: 10;
+        }
+        .detail-modal-image { width: 100%; height: 300px; object-fit: cover; }
+        .detail-modal-body { padding: 24px; }
+        .detail-modal-body h2 { margin: 0 0 4px 0; font-size: 26px; }
+        .detail-modal-body .listing-location { font-size: 16px; margin-bottom: 20px; }
+        .detail-modal-section-title { font-size: 18px; font-weight: 600; margin: 24px 0 12px 0; border-bottom: 1px solid #eee; padding-bottom: 8px; }
+        .detail-modal-description { line-height: 1.7; color: #555; }
+        .amenities-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .amenity-item { display: flex; align-items: center; gap: 10px; background-color: var(--light-green); padding: 10px; border-radius: 12px; }
+        .amenity-item i { color: var(--primary-green); }
+
+        /* NEW: Authentication Modal */
+        body.auth-active .app-container {
+            filter: blur(8px);
+            pointer-events: none;
+        }
+
+        #authModal .modal-content {
+            text-align: center;
+        }
+
+        .auth-toggle {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 24px;
+            background-color: var(--light-green);
+            border-radius: 12px;
+            padding: 4px;
+        }
+        .auth-toggle button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: none;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--light-grey);
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .auth-toggle button.active {
+            background-color: var(--white);
+            color: var(--primary-green);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .auth-form { display: none; }
+        .auth-form.active { display: block; }
+        
+        .auth-form .btn-confirm {
+            width: 100%;
+            margin-top: 8px;
+        }
+        .auth-form p {
+            font-size: 12px;
+            color: var(--light-grey);
+            margin-top: 16px;
+        }
+
+        #authError {
+            color: #FF6B6B;
+            font-size: 14px;
+            margin-top: 16px;
+            height: 20px;
+        }
+
+
+        /* --- Animations --- */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* =========== RESPONSIVE DESIGN =========== */
+        @media (min-width: 600px) {
+            .app-container { max-width: 100%; box-shadow: none; }
+            .listings-section, .feature-grid { grid-template-columns: repeat(2, 1fr); }
+            .search-section h1 { font-size: 36px; }
+            .bottom-nav { max-width: 100%; border-radius: 0; }
+            .detail-modal-content { max-width: 600px; height: 90vh; border-radius: 24px; }
+        }
+
+        @media (min-width: 1024px) {
+            .listings-section, .feature-grid { grid-template-columns: repeat(3, 1fr); }
+            .pro-section { padding-bottom: 100px; }
+            .search-section h1 { font-size: 48px; }
+            .bottom-nav { justify-content: center; gap: 60px; position: relative; }
+        }
+        /* =========== NEW WIDGET & RIDE MODAL STYLES =========== */
+.floating-widget {
+    position: fixed;
+    bottom: 100px; /* Position above bottom nav on mobile */
+    padding: 12px 16px;
+    background: var(--white);
+    color: var(--primary-green);
+    border-radius: 30px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    z-index: 999;
+    transition: transform 0.3s ease;
+}
+.floating-widget:hover {
+    transform: scale(1.05);
+}
+#rideWidget { left: 24px; }
+#chatWidget { right: 24px; }
+
+#rideModal .modal-content { max-width: 800px; }
+.ride-booking-layout { display: grid; grid-template-columns: 1fr; gap: 24px; }
+.ride-map-container { position: relative; cursor: crosshair; }
+.ride-map-container img { width: 100%; border-radius: 16px; }
+.map-marker { position: absolute; transform: translate(-50%, -100%); font-size: 32px; }
+.pickup-marker { color: var(--primary-green); }
+.dropoff-marker { color: #FF6B6B; }
+.ride-details h3 { margin-top: 0; }
+.ride-info { background: var(--light-green); padding: 16px; border-radius: 12px; }
+.info-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.info-row span { font-weight: 600; }
+#ridePrice { color: var(--primary-green); font-size: 20px; }
+
+@media (min-width: 768px) {
+    .ride-booking-layout { grid-template-columns: 2fr 1fr; }
+    .floating-widget { bottom: 24px; }
+}
+    </style>
+</head>
+<body>
+
+<div class="app-container" id="appContainer">
+    <header class="app-header">
+        <div class="content-wrapper" style="display:flex; justify-content: space-between; align-items: center; width: 100%;">
+            <div class="header-icon" onclick="toggleMenu()">
+                <i class="fas fa-bars"></i>
+                <div class="dropdown-menu" id="dropdownMenu">
+                    <a href="#" onclick="showPage('profilePage')">Profile</a>
+                    <a href="#">Settings</a>
+                    <a href="#" onclick="logout()">Logout</a>
+                </div>
+            </div>
+            
+            <div class="header-title">
+                <img src="icons/green_compass_logo.png" alt="Logo" style="height: 145px; margin-right: 8px;">
+                Green Compass
+            </div>
+            
+           <a href="https://www.google.com/maps/search/tourist+spots+in+kerala/@10.2977145,75.8693442,211242m/data=!3m2!1e3!4b1?entry=ttu&g_ep=EgoyMDI1MDkxMC4wIKXMDSoASAFQAw%3D%3D" target="_blank" style="color: inherit; text-decoration: none;">
+                <i class="fas fa-map-marked-alt header-icon"></i>
+           </a>
+        </div>
+    </header>
+
+    <div class="content-wrapper">
+    <div id="homePage" class="page active">
+        <section class="search-section">
+            <h1>Find Your Sustainable Stay</h1>
+            <div class="search-input">
+                <i class="fas fa-search" style="color: var(--light-grey);"></i>
+                <input type="text" placeholder="Search destinations...">
+            </div>
+            <div class="search-filters" id="searchFilters">
+                <button class="filter-btn active" data-filter="recommended">Recommended</button>
+                <button class="filter-btn" data-filter="popular">Popular</button>
+                <button class="filter-btn" data-filter="trending">Trending</button>
+            </div>
+        </section>
+
+        <main class="listings-section" id="listings"></main>
+
+        <div class="see-more-container" id="seeMoreContainer">
+            <button id="seeMoreBtn">See More</button>
+        </div>
+        
+        <section class="pro-section">
+            <h2 class="section-title">Why Choose Green Compass?</h2>
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <i class="fas fa-leaf"></i>
+                    <h3>Verified Eco-Friendly</h3>
+                    <p>Every listing is vetted for genuine sustainable practices.</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-users"></i>
+                    <h3>Support Local</h3>
+                    <p>Your booking directly benefits local communities and artisans.</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-seedling"></i>
+                    <h3>Travel Guilt-Free</h3>
+                    <p>Track your carbon footprint and make a positive impact.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="reviews-section" style="padding-top: 0;">
+            <h2 class="section-title" style="padding: 0;">What Our Travelers Say</h2>
+            <div id="reviews"></div>
+        </section>
+    </div>
+
+    <div id="discoverPage" class="page">
+        <h2 class="section-title">Discover More</h2>
+        <div class="listings-section" id="discoverListings"></div>
+    </div>
+
+    <div id="favoritesPage" class="page">
+        <h2 class="section-title">Your Favorites</h2>
+        <div class="listings-section" id="favoriteListings">
+            <div class="empty-state" id="emptyFavorites">
+                <i class="far fa-heart"></i>
+                <p>You haven't favorited any stays yet.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="profilePage" class="page">
+        <div class="profile-header">
+            <img src="icons/unknown_icon.png" alt="Profile Picture" id="profilePic">
+            <h2 id="profileName">Sreyan Mandal</h2>
+            <p>Eco-Traveler | <span id="profileJoinedDate">Joined 2025</span></p>
+        </div>
+        <div class="profile-details">
+            <div class="detail-item"><i class="fas fa-envelope"></i><span id="profileEmail">sreyan.m@email.com</span></div>
+            <div class="detail-item"><i class="fas fa-leaf"></i><span>Carbon Footprint Saved: 125 kg CO₂e</span></div>
+            <div class="detail-item"><i class="fas fa-medal"></i><span>Traveler Level: Gold</span></div>
+        </div>
+    </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="showPage('homePage')"><i class="fas fa-home"></i><span>Home</span></button>
+        <button class="nav-item" onclick="showPage('discoverPage')"><i class="fas fa-compass"></i><span>Discover</span></button>
+        <button class="nav-item" onclick="showPage('favoritesPage')"><i class="fas fa-heart"></i><span>Favorites</span></button>
+        <button class="nav-item" onclick="showPage('profilePage')"><i class="fas fa-user-circle"></i><span>Profile</span></button>
+    </nav>
+    
+    <div class="modal-overlay" id="bookingModal">
+        <div class="modal-content">
+            <h2 id="bookingTitle">Book Your Stay</h2>
+            <div class="form-group"><label for="name">Full Name</label><input type="text" id="name" placeholder="Enter your full name"></div>
+            <div class="form-group"><label for="email">Email Address</label><input type="email" id="email" placeholder="Enter your email"></div>
+            <div class="form-group"><label for="checkin">Check-in Date</label><input type="date" id="checkin"></div>
+            <div class="modal-actions">
+                <button onclick="closeBookingModal()">Cancel</button>
+                <button class="btn-confirm" onclick="confirmBooking()">Confirm Booking</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="detailModal">
+        <div class="detail-modal-content">
+            <button id="detailModalCloseBtn" onclick="closeDetailModal()"><i class="fas fa-times"></i></button>
+            <img src="" alt="Hotel Image" class="detail-modal-image" id="detailModalImage">
+            <div class="detail-modal-body">
+                <h2 id="detailModalTitle"></h2>
+                <p class="listing-location" id="detailModalLocation"></p>
+                <h3 class="detail-modal-section-title">About this Stay</h3>
+                <p class="detail-modal-description" id="detailModalDescription"></p>
+                <h3 class="detail-modal-section-title">Amenities</h3>
+                <div class="amenities-grid" id="detailModalAmenities"></div>
+                <h3 class="detail-modal-section-title">Traveler Review</h3>
+                <div class="review-card" style="box-shadow: none; border: 1px solid #eee;">
+                    <div class="review-header">
+                        <img src="https://i.pravatar.cc/150?u=review" alt="Traveler">
+                        <div class="review-author">Alex Johnson</div>
+                        <div class="review-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    </div>
+                    <p class="review-text">"An unforgettable experience. The commitment to sustainability was visible in every detail. Truly a guilt-free luxury escape!"</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="authModal">
+    <div class="modal-content">
+        <div class="auth-toggle">
+            <button id="showLoginBtn" class="active">Sign In</button>
+            <button id="showRegisterBtn">Register</button>
+        </div>
+
+        <form id="loginForm" class="auth-form active" onsubmit="handleLogin(event)">
+            <h2>Welcome Back!</h2>
+            <div class="form-group"><label for="loginEmail">Email Address</label><input type="email" id="loginEmail" placeholder="Enter your email" required></div>
+            <button type="submit" class="btn-confirm">Sign In</button>
+        </form>
+        
+        <form id="registerForm" class="auth-form" onsubmit="handleRegister(event)">
+            <h2>Join Green Compass</h2>
+            <div class="form-group"><label for="registerName">Full Name</label><input type="text" id="registerName" placeholder="Enter your full name" required></div>
+            <div class="form-group"><label for="registerEmail">Email Address</label><input type="email" id="registerEmail" placeholder="Enter your email" required></div>
+            <div class="form-group"><label for="registerDob">Date of Birth</label><input type="date" id="registerDob" required></div>
+            <button type="submit" class="btn-confirm">Create Account</button>
+            <p>By registering, you agree to our terms and services.</p>
+        </form>
+
+        <div id="authError"></div>
+    </div>
+</div>
+
+
+<script>
+    // --- EXPANDED DATASET (30 Hotels) ---
+    const locationsData = [
+         { id: 1, name: "Coconut Lagoon CGH Earth", location: "Kumarakom, Kerala", price: 2500, rating: 4.8, image: "https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=800&q=60", isFavorite: false, description: "Experience the serene backwaters of Kerala in traditional Tharavadu cottages. This resort is a perfect blend of nature and luxury, accessible only by boat.", amenities: ["Pool", "Free WiFi", "Spa", "Restaurant"] },
+        { id: 2, name: "Spice Village CGH Earth", location: "Thekkady, Kerala", price: 8999, rating: 4.9, image: "https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?auto=format&fit=crop&w=800&q=60", isFavorite: true, description: "Set in a lush spice garden, this eco-resort offers a tranquil escape with thatched-roof villas that reflect the local tribal architecture, promoting a deep connection to nature.", amenities: ["Eco-friendly", "Pool", "Nature Walks", "Restaurant"] },
+        { id: 3, name: "Vythiri Resort", location: "Wayanad, Kerala", price: 4500, rating: 4.7, image: "https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=800&q=60", isFavorite: false, description: "A jungle hideaway nestled in the rainforest of Wayanad, offering unique treehouse accommodations and unparalleled tranquility amidst the canopies.", amenities: ["Treehouses", "Spa", "Pool", "Free WiFi"] },
+        { id: 4, name: "Marari Beach Resort", location: "Mararikulam, Kerala", price: 5800, rating: 4.8, image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=60", isFavorite: false, description: "Inspired by the local fishing villages, this beach resort offers a quiet and serene experience with a focus on sustainable living and fresh, local cuisine.", amenities: ["Beach Access", "Yoga Center", "Organic Garden", "Pool"] },
+        { id: 5, name: "Laskar Cinta Eco-Lodge", location: "Bali, Indonesia", price: 4400, rating: 4.9, image: "https://plus.unsplash.com/premium_photo-1663126637580-ff22a73f9bfc?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", isFavorite: false, description: "An authentic Balinese experience, this eco-lodge is built with locally sourced bamboo and provides breathtaking views of the surrounding rice paddies.", amenities: ["Yoga Deck", "Infinity Pool", "Vegan Meals", "Airport Shuttle"] },
+        { id: 6, name: "Forest Haven Cabins", location: "Quebec, Canada", price: 4100, rating: 4.9, image: "https://images.unsplash.com/photo-1754078219069-7565df2033b0?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTV8fHN1c3RhaW5hYmxlJTIwdG91cmlzbXxlbnwwfHwwfHx8MA%3D%3D", isFavorite: false, description: "Secluded wooden cabins nestled deep within the Canadian wilderness. Perfect for disconnecting and enjoying nature's beauty.", amenities: ["Hiking Trails", "Fireplace", "Kitchenette", "Pet Friendly"] },
+        { id: 7, name: "Tranquil Waters Houseboat", location: "Alleppey, Kerala", price: 4800, rating: 4.7, image: "https://images.unsplash.com/photo-1755547944443-3bb7114e2b1f?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", isFavorite: false, description: "Float through the enchanting backwaters of Alleppey on a traditional Kettuvallam, fully equipped with modern amenities for a comfortable journey.", amenities: ["Private Chef", "Sunset Cruise", "Air Conditioning", "Fishing"] },
+        { id: 8, name: "Misty Mountain Plantation", location: "Munnar, Kerala", price: 1500, rating: 4.9, image: "https://images.unsplash.com/photo-1615880484746-a134be9a6ecf?q=80&w=1074&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", isFavorite: false, description: "Wake up to the aroma of fresh tea leaves at this plantation resort. Enjoy panoramic views of the rolling hills of Munnar from your private balcony.", amenities: ["Tea Tasting", "Mountain View", "Guided Treks", "Restaurant"] },
+        { id: 9, name: "Banasura Hill Resort", location: "Wayanad, Kerala", price: 2900, rating: 4.8, image: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=800&q=60", isFavorite: false, description: "Constructed entirely from mud, this eco-resort is an architectural marvel spread across 35 acres of lush greenery in the Western Ghats.", amenities: ["Earth Rooms", "Spa", "Ziplining", "Waterfall Treks"] },
+        { id: 10, name: "The Dune Eco Village", location: "Puducherry, Tamil Nadu", price: 1200, rating: 4.6, image: "https://pondicherrytourism.co.in/images/places-to-visit/header/the-dune-eco-village-spa-pondicherry-header-pondicherry-tourism.jpg.jpg", isFavorite: false, description: "An artistic eco-village with 55 uniquely designed bungalows, offering a blend of modern design and sustainable living by the sea.", amenities: ["Private Beach", "Art Gallery", "Wellness Center", "Organic Farm"] },
+        { id: 11, name: "Khem Villas", location: "Ranthambore, Rajasthan", price: 4500, rating: 4.9, image: "https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=800&q=60", isFavorite: false, description: "A luxury jungle camp on the outskirts of Ranthambore National Park. Stay in elegant tents and cottages while enjoying the local wildlife.", amenities: ["Jungle Safaris", "Pool", "Stargazing", "Library"] },
+        { id: 12, name: "Shaam-e-Sarhad Village Resort", location: "Kutch, Gujarat", price: 2500, rating: 4.7, image: "https://cf.bstatic.com/xdata/images/hotel/max1024x768/215620704.jpg?k=c66876199fadb1f5e03baa6f751e341b1a4f97561cf6dad42999785456ac10d3&o=&hp=1", isFavorite: false, description: "Experience the culture of Kutch by staying in traditional mud huts (Bhungas), decorated with local handicrafts.", amenities: ["Cultural Programs", "Local Cuisine", "Handicraft Workshops", "Village Tours"] },
+        { id: 13, name: "Barefoot at Havelock", location: "Andaman Islands", price: 12500, rating: 4.8, image: "https://images.unsplash.com/photo-1610641818989-c2051b5e2cfd?auto=format&fit=crop&w=800&q=60", isFavorite: true, description: "Tucked away in the rainforest behind a pristine beach, this resort offers an unfiltered connection with nature in luxurious, eco-friendly villas.", amenities: ["Scuba Diving", "Private Beach", "Rainforest Spa", "Kayaking"] },
+        { id: 14, name: "SwaSwara", location: "Gokarna, Karnataka", price: 15000, rating: 4.9, image: "https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?auto=format&fit=crop&w=800&q=60", isFavorite: false, description: "A wellness retreat focusing on yoga, meditation, and Ayurveda. Find your inner voice in this serene sanctuary by Om Beach.", amenities: ["Yoga Shala", "Ayurveda Center", "Art Studio", "Healthy Cuisine"] },
+        { id: 15, name: "The Oberoi Vanyavilas", location: "Ranthambore, Rajasthan", price: 5000, rating: 5.0, image: "https://images.unsplash.com/photo-1584132967334-10e028bd69f7?auto=format&fit=crop&w=800&q=60", isFavorite: false, description: "Luxury tents with private gardens and four-poster beds, offering an opulent way to experience the wilderness of Ranthambore.", amenities: ["Luxury Tents", "Fine Dining", "Observation Tower", "Spa"] },
+        { id: 16, name: "Nimmu House", location: "Ladakh", price: 11000, rating: 4.8, image: "https://plus.unsplash.com/premium_photo-1682377521697-bc598b52b08a?q=80&w=1215&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", isFavorite: false, description: "A restored heritage hotel that was once the home of a noble family. Experience Ladakhi culture and hospitality with stunning mountain views.", amenities: ["Heritage Stay", "Orchard Garden", "Local Experiences", "Meditation"] },
+        { id: 17, "name": "Elephant Valley", location: "Kodaikanal, Tamil Nadu", price: 6800, rating: 4.7, image: "https://images.unsplash.com/photo-1613294335038-e6b7617f2590?auto=format&fit=crop&w=800&q=60", "isFavorite": false, description: "An eco-friendly farm and resort set on an old plantation. Stay in bungalows built with local materials and enjoy the biodiversity of the area.", amenities: ["Coffee Plantation", "Nature Trails", "Horse Riding", "Eco-Farm"] },
+        { id: 18, "name": "The Himalayan Village", location: "Kasol, Himachal Pradesh", price: 9200, rating: 4.6, image: "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=800&q=60", "isFavorite": true, description: "Experience traditional Himachali architecture in cottages that offer stunning views of the Parvati Valley. A blend of rustic charm and modern luxury.", amenities: ["River View", "Jacuzzi", "Bonfire", "Trekking"] },
+        { id: 19, "name": "Wild Mahseer", location: "Tezpur, Assam", price: 10500, rating: 4.8, image: "https://images.unsplash.com/photo-1590073242678-70ee3fc28e8e?auto=format&fit=crop&w=800&q=60", "isFavorite": false, description: "A colonial-era tea planter's bungalow set in the middle of a vast tea garden. Step back in time and enjoy the slow pace of life.", amenities: ["Tea Estate", "Heritage Bungalow", "Angling", "Bird Watching"] },
+        { id: 20, "name": "Kanha Earth Lodge", location: "Kanha, Madhya Pradesh", price: 14000, rating: 4.9, image: "https://images.unsplash.com/photo-1635582309995-324d4b354397?auto=format&fit=crop&w=800&q=60", "isFavorite": false, description: "Inspired by Gond tribal architecture, this lodge offers a luxurious and eco-friendly stay near Kanha National Park.", amenities: ["Jungle Safaris", "Infinity Pool", "Library", "Organic Food"] },
+        { id: 21, "name": "Chhatra Sagar", location: "Pali, Rajasthan", price: 18000, rating: 4.9, image: "https://images.unsplash.com/photo-1606046339353-2553b6e828a6?auto=format&fit=crop&w=800&q=60", "isFavorite": false, description: "Stay in luxury tents pitched on a dam overlooking a lake teeming with birdlife. A unique and serene experience in the heart of Rajasthan.", amenities: ["Lake View Tents", "Bird Watching Tours", "Farm-to-Table Meals", "Village Walks"] },
+        { id: 22, "name": "Our Land Resort", location: "Puducherry", price: 5600, rating: 4.6, image: "https://images.unsplash.com/photo-1608198399987-83b38400ab45?auto=format&fit=crop&w=800&q=60", "isFavorite": false, description: "An eco-resort built on the backwaters, with cottages on stilts. A peaceful retreat focused on connecting with nature.", amenities: ["Backwater Views", "Kayaking", "Pottery Classes", "Cycling"] },
+        { id: 23, "name": "Olaulim Backyards", location: "Goa", price: 6300, rating: 4.8, image: "https://images.unsplash.com/photo-1598503301014-ddc749ca8748?auto=format&fit=crop&w=800&q=60", "isFavorite": true, description: "A charming family-run homestay with rustic cottages overlooking a river. Experience a different, more peaceful side of Goa.", amenities: ["River Activities", "Homestay Experience", "Goan Cuisine", "Pet Friendly"] },
+        { id: 24, "name": "Tree of Life Resort & Spa", location: "Jaipur, Rajasthan", price: 13500, rating: 4.7, image: "https://images.unsplash.com/photo-1586798485988-41fb8a18357a?auto=format&fit=crop&w=800&q=60", "isFavorite": false, description: "Private villas with pools, set against the backdrop of the Aravalli hills. A perfect blend of luxury, privacy, and Rajasthani charm.", amenities: ["Private Pool Villas", "Spa & Wellness", "Cooking Classes", "Mountain Views"] },
+        { id: 25, "name": "Forsyth Lodge", location: "Satpura, Madhya Pradesh", price: 16000, rating: 4.9, image: "https://images.unsplash.com/photo-1574836693356-5381a1793774?auto=format&fit=crop&w=800&q=60", "isFavorite": false, description: "An elegant lodge offering a unique wilderness experience, including walking safaris and canoeing in the Satpura Tiger Reserve.", amenities: ["Walking Safaris", "Canoeing", "Naturalist Guides", "Stargazing Deck"] },
+        { id: 26, "name": "Diphlu River Lodge", location: "Kaziranga, Assam", price: 12000, rating: 4.8, image: "https://images.unsplash.com/photo-1473582235375-01e4054a3414?auto=format&fit=crop&w=800&q=60", "isFavorite": false, description: "Stay in charming cottages on the banks of the Diphlu River, right next to Kaziranga National Park. A paradise for wildlife lovers.", amenities: ["Wildlife Viewing", "River View Cottages", "Elephant Safaris", "Cultural Dance"] },
+        { id: 27, "name": "The Machan", location: "Lonavala, Maharashtra", price: 17500, rating: 4.7, image: "https://images.unsplash.com/photo-1568495248636-6432b97bd949?auto=format&fit=crop&w=800&q=60", "isFavorite": false, description: "Unique treehouses rising 30-45 feet above the forest floor, offering a breathtaking view and an unparalleled experience of living in the canopy.", amenities: ["Treehouses", "Forest Canopy", "Stargazing", "Nature Trails"] },
+        { id: 28, "name": "Dune de Rampart", location: "Jodhpur, Rajasthan", price: 7800, rating: 4.6, image: "https://images.unsplash.com/photo-1628747823795-365f5733d014?auto=format&fit=crop&w=800&q=60", "isFavorite": false, description: "A beautifully restored haveli in the old city of Jodhpur, offering a blend of traditional architecture and modern comfort.", amenities: ["Heritage Haveli", "Rooftop Restaurant", "City Views", "Cultural Tours"] },
+        { id: 29, "name": "La Villa Shanti", location: "Puducherry", price: 8500, rating: 4.8, image: "https://images.unsplash.com/photo-1578680934142-205a2e55883d?auto=format&fit=crop&w=800&q=60", "isFavorite": true, description: "A chic boutique hotel in the French Quarter of Puducherry, combining colonial charm with contemporary design.", amenities: ["Boutique Hotel", "Courtyard Restaurant", "French Quarter", "Stylish Rooms"] },
+        { id: 30, "name": "The Ultimate Travelling Camp", location: "Various, India", price: 30000, rating: 5.0, image: "https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?auto=format&fit=crop&w=800&q=60", "isFavorite": false, description: "Nomadic luxury camps set up in remote and beautiful locations like Ladakh and Nagaland, offering an exclusive and immersive travel experience.", amenities: ["Glamping", "Butler Service", "Remote Locations", "Curated Experiences"] }
+    ];
+
+    let currentLocations = [...locationsData]; // Array to hold currently sorted/filtered data
+
+    const reviews = [
+        { author: "ASZAD MIDDYA", avatar: "icons/aszad_middya.jpeg", stars: 5, text: "Green Compass helped us find the most amazing eco-friendly stay in Kerala. The whole experience was seamless and guilt-free!" },
+        { author: "PRINCE KUMAR YADAV", avatar: "icons/prince.jpeg", stars: 5, text: "Finally, an app that aligns with my values. It's beautiful, easy to use, and makes a real difference. Highly recommended." }
+    ];
+    
+    const INITIAL_LOAD_COUNT = 15;
+    let displayedCount = 0;
+
+    // --- Core Functions ---
+    
+    function createListingCard(location, index) {
+        const card = document.createElement('div');
+        card.className = 'listing-card';
+        card.style.setProperty('--i', index % INITIAL_LOAD_COUNT); // Stagger animation restarts for each batch
+        card.setAttribute('data-id', location.id);
+
+        const isFavorited = location.isFavorite ? 'fas favorited' : 'far';
+        
+        card.innerHTML = `
+            <i class="fav-icon ${isFavorited} fa-heart" onclick="toggleFavorite(event, ${location.id})"></i>
+            <img src="${location.image}" alt="${location.name}">
+            <div class="listing-details">
+                <div class="listing-title">${location.name}</div>
+                <div class="listing-location">${location.location}</div>
+                <div class="listing-info">
+                    <div class="listing-price">₹${location.price.toLocaleString('en-IN')} <span style="font-weight:400; font-size: 14px;">/ night</span></div>
+                    <div class="listing-rating">
+                        <i class="fas fa-star" style="color: var(--star-color);"></i>
+                        ${location.rating}
+                    </div>
+                </div>
+            </div>
+            <button class="booking-btn" onclick="openBookingModal(event, '${location.name}')">Book Now</button>
+        `;
+
+        card.addEventListener('click', (event) => {
+            if (!event.target.classList.contains('booking-btn') && !event.target.classList.contains('fav-icon')) {
+                openDetailModal(location.id);
+            }
+        });
+        return card;
+    }
+
+    function renderListings(container, listings, startIndex = 0) {
+        listings.forEach((location, index) => {
+            const card = createListingCard(location, startIndex + index);
+            container.appendChild(card);
+        });
+
+        document.querySelectorAll('.listing-card:not(.observed)').forEach(el => {
+            observer.observe(el);
+            el.classList.add('observed');
+        });
+    }
+
+    function displayInitialListings() {
+        const listingsContainer = document.getElementById('listings');
+        listingsContainer.innerHTML = '';
+        const initialListings = currentLocations.slice(0, INITIAL_LOAD_COUNT);
+        renderListings(listingsContainer, initialListings);
+        displayedCount = initialListings.length;
+        
+        const seeMoreContainer = document.getElementById('seeMoreContainer');
+        if (currentLocations.length > INITIAL_LOAD_COUNT) {
+            seeMoreContainer.style.display = 'block';
+        } else {
+            seeMoreContainer.style.display = 'none';
+        }
+    }
+
+    function loadMoreListings() {
+        const listingsContainer = document.getElementById('listings');
+        const nextItems = currentLocations.slice(displayedCount);
+        renderListings(listingsContainer, nextItems, displayedCount);
+        displayedCount += nextItems.length;
+
+        if (displayedCount >= currentLocations.length) {
+            document.getElementById('seeMoreContainer').style.display = 'none';
+        }
+    }
+    
+    function displayFavorites() {
+        const favoritesContainer = document.getElementById('favoriteListings');
+        const emptyState = document.getElementById('emptyFavorites');
+        const favoriteLocations = locationsData.filter(loc => loc.isFavorite);
+        
+        favoritesContainer.innerHTML = '';
+        
+        if (favoriteLocations.length === 0) {
+            favoritesContainer.appendChild(emptyState);
+        } else {
+             favoriteLocations.forEach((location, index) => {
+                const card = createListingCard(location, index);
+                favoritesContainer.appendChild(card);
+            });
+             document.querySelectorAll('#favoriteListings .listing-card:not(.observed)').forEach(el => {
+                observer.observe(el);
+                el.classList.add('observed');
+            });
+        }
+    }
+
+    function displayReviews() {
+        const reviewsContainer = document.getElementById('reviews');
+        reviewsContainer.innerHTML = '';
+
+        reviews.forEach((review) => {
+            const card = document.createElement('div');
+            card.className = 'review-card';
+            let starsHTML = '';
+            for(let i=0; i < review.stars; i++) starsHTML += '<i class="fas fa-star"></i>';
+            card.innerHTML = `
+                <div class="review-header">
+                    <img src="${review.avatar}" alt="${review.author}">
+                    <div class="review-author">${review.author}</div>
+                    <div class="review-stars">${starsHTML}</div>
+                </div>
+                <p class="review-text">"${review.text}"</p>
+            `;
+            reviewsContainer.appendChild(card);
+        });
+    }
+    
+    // --- Interactivity Functions ---
+
+    function toggleFavorite(event, locationId) {
+        event.stopPropagation();
+        const location = locationsData.find(loc => loc.id === locationId);
+        if (location) {
+            location.isFavorite = !location.isFavorite;
+            
+            document.querySelectorAll(`.listing-card[data-id='${locationId}'] .fav-icon`).forEach(icon => {
+                icon.classList.toggle('fas', location.isFavorite);
+                icon.classList.toggle('far', !location.isFavorite);
+                icon.classList.toggle('favorited', location.isFavorite);
+            });
+
+            if (document.getElementById('favoritesPage').classList.contains('active')) {
+                displayFavorites();
+            }
+        }
+    }
+
+    function showPage(pageId) {
+        document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        
+        document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+        const navButton = Array.from(document.querySelectorAll('.nav-item')).find(btn => btn.getAttribute('onclick') === `showPage('${pageId}')`);
+        if (navButton) navButton.classList.add('active');
+        
+        if (pageId === 'favoritesPage') displayFavorites();
+        if (pageId === 'discoverPage' && !document.getElementById('discoverListings').hasChildNodes()) {
+            const discoverContainer = document.getElementById('discoverListings');
+            renderListings(discoverContainer, locationsData.slice().reverse());
+        }
+        
+        document.getElementById('dropdownMenu').style.display = 'none';
+        window.scrollTo(0, 0);
+    }
+    
+    function toggleMenu() {
+        const menu = document.getElementById('dropdownMenu');
+        menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+    }
+    
+    window.onclick = function(event) {
+        if (!event.target.matches('.header-icon, .header-icon i')) {
+            document.getElementById('dropdownMenu').style.display = 'none';
+        }
+    }
+
+    function openBookingModal(event, hotelName) {
+        event.stopPropagation();
+        document.getElementById('bookingTitle').innerText = `Book Your Stay at ${hotelName}`;
+        document.getElementById('bookingModal').classList.add('show');
+    }
+    
+    function closeBookingModal() { document.getElementById('bookingModal').classList.remove('show'); }
+    
+    function confirmBooking() {
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+        const date = document.getElementById('checkin').value;
+        if(name && email && date) {
+            alert(`Booking confirmed for ${name} on ${date}! A confirmation has been sent to ${email}.`);
+            closeBookingModal();
+        } else {
+            alert('Please fill out all the details.');
+        }
+    }
+
+    // --- Detail Modal Functions ---
+    function openDetailModal(locationId) {
+        const location = locationsData.find(loc => loc.id === locationId);
+        if (!location) return;
+
+        document.getElementById('detailModalImage').src = location.image;
+        document.getElementById('detailModalTitle').innerText = location.name;
+        document.getElementById('detailModalLocation').innerText = location.location;
+        document.getElementById('detailModalDescription').innerText = location.description;
+        
+        const amenitiesContainer = document.getElementById('detailModalAmenities');
+        amenitiesContainer.innerHTML = '';
+        location.amenities.forEach(amenity => {
+            const amenityIcons = { "Pool": "fas fa-swimmer", "Free WiFi": "fas fa-wifi", "Spa": "fas fa-spa", "Restaurant": "fas fa-utensils", "Eco-friendly": "fas fa-leaf", "Nature Walks": "fas fa-hiking", "Treehouses": "fas fa-tree", "Beach Access": "fas fa-umbrella-beach", "Yoga Center": "fas fa-praying-hands", "Organic Garden": "fas fa-seedling", "Jungle Safaris": "fas fa-binoculars" };
+            const icon = amenityIcons[amenity] || 'fas fa-check-circle';
+            amenitiesContainer.innerHTML += `<div class="amenity-item"><i class="${icon}"></i><span>${amenity}</span></div>`;
+        });
+        
+        document.getElementById('detailModal').classList.add('show');
+    }
+
+    function closeDetailModal() { document.getElementById('detailModal').classList.remove('show'); }
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) entry.target.classList.add('visible');
+        });
+    }, { threshold: 0.1 });
+
+
+    const authModal = document.getElementById('authModal');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const showLoginBtn = document.getElementById('showLoginBtn');
+    const showRegisterBtn = document.getElementById('showRegisterBtn');
+    const authError = document.getElementById('authError');
+
+    function showAuthForm(formToShow) {
+        authError.textContent = '';
+        if (formToShow === 'login') {
+            loginForm.classList.add('active');
+            registerForm.classList.remove('active');
+            showLoginBtn.classList.add('active');
+            showRegisterBtn.classList.remove('active');
+        } else {
+            loginForm.classList.remove('active');
+            registerForm.classList.add('active');
+            showLoginBtn.classList.remove('active');
+            showRegisterBtn.classList.add('active');
+        }
+    }
+
+    showLoginBtn.onclick = () => showAuthForm('login');
+    showRegisterBtn.onclick = () => showAuthForm('register');
+
+    function handleRegister(event) {
+        event.preventDefault();
+        const name = document.getElementById('registerName').value;
+        const email = document.getElementById('registerEmail').value;
+        const dob = document.getElementById('registerDob').value;
+        
+        const userData = { name, email, dob };
+        localStorage.setItem('greenCompassUser', JSON.stringify(userData));
+        
+        initializeApp(userData);
+    }
+
+    function handleLogin(event) {
+        event.preventDefault();
+        const email = document.getElementById('loginEmail').value;
+        const storedUser = JSON.parse(localStorage.getItem('greenCompassUser'));
+        
+        if (storedUser && storedUser.email === email) {
+            initializeApp(storedUser);
+        } else {
+            authError.textContent = 'No account found with that email. Please register.';
+        }
+    }
+
+    function logout() {
+        localStorage.removeItem('greenCompassUser');
+        window.location.reload();
+    }
+
+    function checkAuth() {
+        const storedUser = JSON.parse(localStorage.getItem('greenCompassUser'));
+        if (storedUser) {
+            initializeApp(storedUser);
+        } else {
+            authModal.classList.add('show');
+            document.body.classList.add('auth-active');
+        }
+    }
+    
+    function initializeApp(userData) {
+        authModal.classList.remove('show');
+        document.body.classList.remove('auth-active');
+
+        // Personalize Profile Page
+        document.getElementById('profileName').textContent = userData.name;
+        document.getElementById('profileEmail').textContent = userData.email;
+        const joinYear = new Date(userData.dob).getFullYear() + 25; // Fun calculation
+        document.getElementById('profileJoinedDate').textContent = `Joined ${joinYear}`;
+
+        // Load main content
+        displayInitialListings();
+        displayReviews();
+        showPage('homePage');
+        document.getElementById('seeMoreBtn').addEventListener('click', loadMoreListings);
+    }
+
+    // NEW: FILTERING LOGIC
+    document.getElementById('searchFilters').addEventListener('click', (event) => {
+        if (event.target.classList.contains('filter-btn')) {
+            const filterType = event.target.dataset.filter;
+            
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            switch(filterType) {
+                case 'popular':
+                    currentLocations = [...locationsData].sort((a, b) => b.rating - a.rating);
+                    break;
+                case 'trending':
+                    currentLocations = [...locationsData].sort((a, b) => b.price - a.price);
+                    break;
+                case 'recommended':
+                default:
+                    currentLocations = [...locationsData];
+                    break;
+            }
+            
+            displayInitialListings();
+        }
+    });
+    
+    window.onload = () => {
+        checkAuth();
+    };// --- NEW RIDE BOOKING LOGIC ---
+    
+const rideModal = document.getElementById('rideModal');
+const rideMapContainer = document.getElementById('rideMapContainer');
+let pickupPoint = null;
+let dropoffPoint = null;
+
+function openRideModal() {
+    rideModal.classList.add('show');
+}
+
+function closeRideModal() {
+    rideModal.classList.remove('show');
+    // Reset points when closing
+    pickupPoint = null;
+    dropoffPoint = null;
+    document.getElementById('pickupLocation').textContent = 'Not Set';
+    document.getElementById('dropoffLocation').textContent = 'Not Set';
+    document.getElementById('ridePrice').textContent = '₹0';
+    // Clear markers
+    rideMapContainer.querySelectorAll('.map-marker').forEach(marker => marker.remove());
+}
+
+function setRidePoint(event) {
+    const rect = rideMapContainer.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+
+    if (!pickupPoint) {
+        pickupPoint = {x, y};
+        addMapMarker(x, y, 'pickup');
+        document.getElementById('pickupLocation').textContent = `Point A Set`;
+    } else if (!dropoffPoint) {
+        dropoffPoint = {x, y};
+        addMapMarker(x, y, 'dropoff');
+        document.getElementById('dropoffLocation').textContent = `Point B Set`;
+        calculateRidePrice();
+    } else {
+        // Reset if both are already set
+        pickupPoint = {x, y};
+        dropoffPoint = null;
+        rideMapContainer.querySelectorAll('.map-marker').forEach(marker => marker.remove());
+        addMapMarker(x, y, 'pickup');
+        document.getElementById('pickupLocation').textContent = `Point A Set`;
+        document.getElementById('dropoffLocation').textContent = 'Not Set';
+        document.getElementById('ridePrice').textContent = '₹0';
+    }
+}
+
+function addMapMarker(x, y, type) {
+    const marker = document.createElement('div');
+    marker.className = `map-marker ${type}-marker`;
+    marker.innerHTML = `<i class="fas fa-map-marker-alt"></i>`;
+    marker.style.left = `${x}px`;
+    marker.style.top = `${y}px`;
+    rideMapContainer.appendChild(marker);
+}
+
+function calculateRidePrice() {
+    if (pickupPoint && dropoffPoint) {
+        // Simulate distance calculation based on pixel distance
+        const dx = pickupPoint.x - dropoffPoint.x;
+        const dy = pickupPoint.y - dropoffPoint.y;
+        const distance = Math.sqrt(dx*dx + dy*dy);
+
+        // Calculate price (e.g., ₹15 per 'pixel-kilometer')
+        const price = Math.round(distance * 15);
+        document.getElementById('ridePrice').textContent = `₹${price.toLocaleString('en-IN')}`;
+    }
+}
+
+function confirmRideBooking() {
+    if (pickupPoint && dropoffPoint) {
+        const price = document.getElementById('ridePrice').textContent;
+        alert(`Your ride has been booked for ${price}! Your driver is on the way.`);
+        closeRideModal();
+    } else {
+        alert('Please select both a pickup and drop-off location on the map.');
+    }
+}
+
+</script>
+<div class="floating-widget" id="rideWidget" onclick="openRideModal()">
+    <i class="fas fa-car"></i>
+    <span>Book a Ride</span>
+</div>
+
+<div class="floating-widget" id="chatWidget" onclick="alert('Chatbot coming soon!')">
+    <i class="fas fa-comment-dots"></i>
+</div>
+
+<div class="modal-overlay" id="rideModal">
+    <div class="modal-content" style="max-width: 800px;">
+         <h2>Book a Sustainable Ride</h2>
+         <div class="ride-booking-layout">
+            <div class="ride-map-container" id="rideMapContainer">
+                <img src="https://i.imgur.com/8d2e8yQ.png" alt="Map of Kerala" onclick="setRidePoint(event)">
+                </div>
+            <div class="ride-details">
+                <h3>Your Trip</h3>
+                <div class="ride-info">s
+                    <div class="info-row"><span>Pickup:</span> <span id="pickupLocation">Not Set</span></div>
+                    <div class="info-row"><span>Drop-off:</span> <span id="dropoffLocation">Not Set</span></div>
+                    <hr>
+                    <div class="info-row" style="align-items: center;">
+                        <span>Estimated Fare:</span> 
+                        <span id="ridePrice">₹0</span>
+                    </div>
+                </div>
+                 <div class="modal-actions" style="margin-top: 20px;">
+                    <button onclick="closeRideModal()">Cancel</button>
+                    <button class="btn-confirm" onclick="confirmRideBooking()">Confirm Ride</button>
+                </div>
+            </div>
+         </div>
+    </div>
+</div>
+</body>
+</html>

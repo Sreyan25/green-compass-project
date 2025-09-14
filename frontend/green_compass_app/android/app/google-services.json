@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "966905114638",
+    "project_id": "green-compass-sih",
+    "storage_bucket": "green-compass-sih.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:966905114638:android:8f3d7cbd6bbe3bcbfc8c5f",
+        "android_client_info": {
+          "package_name": "com.example.green_compass_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCD3n05zyAptUWDAo1-yHwDj67AYV3mLQY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

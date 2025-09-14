@@ -1,0 +1,15 @@
+# Node
+node_modules/
+package-lock.json
+
+# Env & keys
+.env
+*.env
+*.json.json
+serviceAccountKey.json
+
+# Build
+dist/
+build/
+node_modules/
+**/node_modules/
